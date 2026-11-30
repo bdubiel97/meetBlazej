@@ -954,4 +954,36 @@ const pins = [...places.values()];
     line-height: 1.6;
     color: var(--color-ink);
   }
+
+  /* Phones: + and - move to the bottom left (above the visitor counter), RESET
+     stays on the right. Placed last so it overrides the rules above. */
+  @media (max-width: 640px) {
+    .zoom-controls {
+      left: 1.25rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        "in ."
+        "out reset";
+      justify-items: start;
+      pointer-events: none; /* the empty middle must not block the globe */
+    }
+
+    .zoom-controls .retro-btn {
+      pointer-events: auto;
+    }
+
+    [data-zoom-in] {
+      grid-area: in;
+    }
+
+    [data-zoom-out] {
+      grid-area: out;
+    }
+
+    .zoom-controls .reset {
+      grid-area: reset;
+      justify-self: end;
+    }
+  }
 </style>
