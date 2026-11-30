@@ -5,6 +5,7 @@ import RetroPanel from "../../components/RetroPanel.astro";
 import EmbedPlayer from "../../components/EmbedPlayer.astro";
 import PhotoGrid from "../../components/PhotoGrid.astro";
 import Lightbox from "../../components/Lightbox.astro";
+import YosheeTag from "../../components/YosheeTag.astro";
 import SoundPlayer from "../../components/SoundPlayer.astro";
 import music from "../../data/music.json";
 import site from "../../data/site.json";
@@ -24,10 +25,12 @@ const allGigPhotos = music.gigGalleries.flatMap((g) =>
 );
 ---
 
-<BaseLayout title={pageLabel} theme="music" heading={pageLabel}>
+<BaseLayout title={pageLabel} theme="music">
   {
     blocks.map((block) =>
       block.kind === "about" ? (
+        <>
+        <YosheeTag label={pageLabel} />
         <RetroPanel id="about" title="About">
           <p>{music.about}</p>
           <nav class="music-links" aria-label="Music links">
@@ -39,6 +42,7 @@ const allGigPhotos = music.gigGalleries.flatMap((g) =>
             </a>
           </nav>
         </RetroPanel>
+        </>
       ) : block.kind === "gigPhotos" ? (
         <RetroPanel id={gigPhotosSectionId}>
           <div class="gig-galleries">
@@ -62,6 +66,13 @@ const allGigPhotos = music.gigGalleries.flatMap((g) =>
 </BaseLayout>
 
 <style>
+  /* On phones the Y's drip hangs over the "About" heading, so give it room. */
+  @media (max-width: 640px) {
+    :global(#about .panel-title-bar) {
+      padding-top: 1.6rem;
+    }
+  }
+
   .music-links {
     display: flex;
     flex-wrap: wrap;

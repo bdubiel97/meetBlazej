@@ -1,0 +1,152 @@
+---
+// Hand-drawn graffiti "YOSHEE": pink letters, a lime shadow that only ever
+// shows where there is no pink, and drips that slowly sag.
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+
+const Y =
+  "M76 96Q96 80 118 96L110 188Q116 214 150 214Q174 212 176 190L178 80Q198 62 224 78L216 270L204 326Q192 362 154 362L106 360C76 356 52 346 30 330Q10 304 24 270Q36 246 58 254Q76 264 66 282L62 296Q82 310 124 310Q160 308 164 284L168 254Q146 270 112 268Q62 262 64 208Z";
+const O =
+  "M330 62C400 50 436 100 428 182C418 282 362 370 296 368C236 364 228 302 242 224C258 138 290 70 330 62ZM344 122C314 128 280 198 270 256C262 308 288 320 318 308C356 288 386 220 390 170C392 130 372 116 344 122Z";
+const S =
+  "M444 104L598 72Q638 72 626 104L592 150Q584 178 566 172Q550 164 562 146L578 126L502 146L626 302Q650 334 620 350L596 352C540 334 470 338 428 344Q402 344 408 312L430 260Q442 244 464 254Q482 264 470 284L464 296L544 292L444 164Q424 126 444 104Z";
+const H =
+  "M670 92Q690 76 712 92L694 342Q674 368 646 350Q636 342 640 326ZM732 72Q754 54 778 70L782 318L804 298L806 330Q772 376 742 358Q730 342 732 318ZM674 212L808 178Q834 182 824 202L804 232Q744 238 676 262Z";
+const E =
+  "M820 108Q832 74 862 84C900 100 920 138 1000 132Q996 180 950 184C920 186 894 172 868 162L858 214L936 204Q958 208 945 232Q932 258 904 258L848 262L838 308C890 298 940 296 982 300Q1002 306 988 330Q974 356 946 354C890 354 842 354 786 368Q776 350 790 336L812 252Q806 240 820 222C836 196 836 160 832 134Q814 124 820 108Z";
+
+// A drip: x, top, length, neck width, drop radius, animation slot.
+type Drip = [number, number, number, number, number, number];
+
+// dx values give the same small gap between every pair as between Y and O.
+const letters: { d: string; dx: number; lean?: string; drip?: Drip }[] = [
+  { d: Y, dx: 22, lean: "translate(22 0) skewX(-6)", drip: [134, 352, 54, 16, 20, 2] },
+  { d: O, dx: 18, drip: [294, 356, 92, 22, 28, 0] },
+  { d: S, dx: 33 },
+  { d: H, dx: 52 },
+  { d: E, dx: 89 },
+  { d: E, dx: 309, drip: [858, 348, 48, 13, 16, 1] },
+];
+
+// Thin neck, heavy round bottom.
+function tear([x, y, len, n, r]: Drip) {
+  const b = y + len;
+  return `M${x - n * 1.5} ${y}C${x - n * 0.6} ${y + 8} ${x - n * 0.45} ${y + len * 0.3} ${x - n * 0.45} ${b - r * 2.1}C${x - n * 0.45} ${b - r * 1.3} ${x - r} ${b - r * 1.05} ${x - r} ${b}A${r} ${r} 0 0 0 ${x + r} ${b}C${x + r} ${b - r * 1.05} ${x + n * 0.45} ${b - r * 1.3} ${x + n * 0.45} ${b - r * 2.1}C${x + n * 0.45} ${y + len * 0.3} ${x + n * 0.6} ${y + 8} ${x + n * 1.5} ${y}Z`;
+}
+
+function word(kind: "paint" | "under" | "cut") {
+  return letters
+    .map(({ d, dx, lean = "", drip }) => {
+      let drop = "";
+      if (drip) {
+        const [x, y, len, , r, slot] = drip;
+        const b = y + len;
+        const shine =
+          kind === "paint"
+            ? `<path class="shine" style="stroke-width:${Math.max(4, r * 0.26)}" d="M${x - r * 0.55} ${b - r * 0.15}Q${x - r * 0.55} ${b + r * 0.45} ${x - r * 0.05} ${b + r * 0.6}"/>`
+            : "";
+        drop = `<g class="drip d${slot}"><path class="${kind} neck" d="${tear(drip)}"/>${shine}</g>`;
+      }
+      return `<g transform="translate(${dx} 0) ${lean}"><path class="${kind}" d="${d}"/>${drop}</g>`;
+    })
+    .join("");
+}
+
+const box = 'x="-80" y="-40" width="1900" height="660"';
+const markup =
+  `<defs><mask id="yoshee-under" maskUnits="userSpaceOnUse" ${box}><rect ${box} fill="#fff"/>${word("cut")}</mask></defs>` +
+  `<g mask="url(#yoshee-under)"><g transform="translate(18 18)">${word("under")}</g></g>` +
+  word("paint");
+---
+
+<h1 class="yoshee-title">
+  <svg viewBox="15 46 1309 330" role="img" aria-label={label} set:html={markup} />
+</h1>
+
+<style>
+  /* The letters' bottom edge is the bottom of this box, so whatever follows
+     it is what they sit on; the drips hang down over it. */
+  .yoshee-title {
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 0;
+    pointer-events: none;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* The shapes are inserted as markup, so they need :global. */
+  svg :global(path) {
+    stroke-width: 16;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  svg :global(path.neck) {
+    stroke-width: 6;
+  }
+
+  svg :global(.paint) {
+    fill: var(--color-shadow); /* theme pink */
+    stroke: var(--color-shadow);
+  }
+
+  svg :global(.under) {
+    fill: var(--color-panel); /* theme lime */
+    stroke: var(--color-panel);
+  }
+
+  svg :global(.cut) {
+    fill: #000;
+    stroke: #000;
+  }
+
+  svg :global(.shine) {
+    fill: none;
+    stroke: #fff;
+  }
+
+  svg :global(.drip) {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: sag 3.2s ease-in-out infinite;
+  }
+
+  svg :global(.d1) {
+    animation-delay: -1.1s;
+  }
+
+  svg :global(.d2) {
+    animation-delay: -2.2s;
+  }
+
+  @keyframes sag {
+    0%,
+    100% {
+      transform: scaleY(0.88);
+    }
+    60% {
+      transform: scaleY(1.07);
+    }
+    72% {
+      transform: scaleY(1.1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg :global(.drip) {
+      animation: none;
+    }
+  }
+</style>
