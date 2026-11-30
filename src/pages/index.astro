@@ -209,5 +209,36 @@ function sectionTitle(id: string) {
     .profile-location {
       font-size: 0.9rem;
     }
+
+    /* Smaller text and no bullet markers or indents, so each line holds more. */
+    :global(.page-main:has(.profile-header) .panel-body) {
+      padding: 0.9rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    :global(.page-main:has(.profile-header) .panel-title-bar h2) {
+      font-size: 0.9rem;
+    }
+
+    .entry h3 {
+      font-size: 0.75rem;
+    }
+
+    .entry-dates {
+      font-size: 0.75rem;
+    }
+
+    .entry ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .entry li {
+      margin-bottom: 0.6rem;
+    }
+
+    .entry-stack {
+      padding-left: 0;
+    }
   }
 </style>

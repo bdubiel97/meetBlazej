@@ -48,9 +48,9 @@ const pins = [...places.values()];
   </div>
   <div class="place-card retro-border" data-card hidden></div>
   <div class="zoom-controls">
-    <button type="button" class="retro-btn" data-zoom-in aria-label="Zoom in">+</button>
-    <button type="button" class="retro-btn" data-zoom-out aria-label="Zoom out">-</button>
-    <button type="button" class="retro-btn reset" data-reset aria-label="Reset view">RESET</button>
+    <button type="button" class="zoom-link" data-zoom-in aria-label="Zoom in">+</button>
+    <button type="button" class="zoom-link" data-zoom-out aria-label="Zoom out">−</button>
+    <button type="button" class="zoom-link reset" data-reset aria-label="Reset view">Reset</button>
   </div>
 </div>
 <script type="application/json" data-globe-pins set:html={JSON.stringify(pins).replace(/</g, "\\u003c")} />
@@ -908,14 +908,24 @@ const pins = [...places.values()];
     z-index: 20;
   }
 
-  .zoom-controls .retro-btn {
+  /* Underlined text, like the "Home" link, with a finger-sized hit area. */
+  .zoom-link {
     min-width: 34px;
     height: 34px;
-    font-size: 0.7rem;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    text-decoration: underline;
+    cursor: url("/cursors/pointer.svg") 4 1, pointer;
   }
 
-  .zoom-controls .reset {
-    font-size: 0.55rem;
+  /* The single characters are drawn larger so they are easy to see. */
+  [data-zoom-in],
+  [data-zoom-out] {
+    font-size: 1.5rem;
   }
 
   .place-card {
@@ -961,15 +971,14 @@ const pins = [...places.values()];
     .zoom-controls {
       left: 1.25rem;
       display: grid;
-      grid-template-columns: auto 1fr;
-      grid-template-areas:
-        "in ."
-        "out reset";
+      grid-template-columns: auto auto 1fr;
+      grid-template-areas: "in out reset";
+      align-items: center;
       justify-items: start;
       pointer-events: none; /* the empty middle must not block the globe */
     }
 
-    .zoom-controls .retro-btn {
+    .zoom-link {
       pointer-events: auto;
     }
 

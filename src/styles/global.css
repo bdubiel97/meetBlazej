@@ -181,6 +181,13 @@ img {
   box-shadow: none;
 }
 
+/* Phones: a slim shadow under buttons, so they take less room. */
+@media (max-width: 640px) {
+  .retro-btn {
+    --shadow-offset: 3px;
+  }
+}
+
 .header-links {
   display: flex;
   flex-wrap: wrap;
