@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # personal notes, local only
 InstructionManual.md
+
+# Obsidian vault settings and scratch notes, local only
+.obsidian/
+/Untitled*.md
