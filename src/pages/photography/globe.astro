@@ -1,0 +1,13 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Globe from "../../components/Globe.astro";
+import { sitePages } from "../../data/nav";
+
+const albums = await getCollection("photography");
+const pageLabel = sitePages.find((p) => p.id === "photography")!.label;
+---
+
+<BaseLayout title="Globe" description="Where the photo albums were shot." theme="photography" barTitle={pageLabel}>
+  <Globe albums={albums} />
+</BaseLayout>

@@ -3,6 +3,10 @@
   "title": "Mexico 2024/25",
   "description": "Visiting Adrian in Mexico where I got to spend New Year’s Eve 2025 with his family and experience some of the Oaxaca magic afterwards.",
   "location": "Saltilo and Oaxaca coast.",
+  "places": [
+    { "name": "Saltillo", "lat": 25.42, "lon": -101.00 },
+    { "name": "Oaxaca coast", "lat": 15.86, "lon": -97.07 }
+  ],
   "equipment": {
     "camera": "Minolta XD7",
     "film": "Kodak Porta 400",

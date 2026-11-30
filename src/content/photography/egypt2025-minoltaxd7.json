@@ -3,6 +3,9 @@
   "title": "Egypt 2025 [Minolta XD7]",
   "description": "Quick trip to less popular side of Nile - Faiyum. One of the oldest cities in Egypt because of its central location and proximity to the water reserviour. Now a small, peaceful town that has maintained its love for ceramic craftsmanship.",
   "location": "Egypt. Faiyum.",
+  "places": [
+    { "name": "Faiyum", "lat": 29.31, "lon": 30.84 }
+  ],
   "equipment": {
     "camera": "Minolta XD7",
     "film": "Kodak Porta 400",

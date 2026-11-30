@@ -3,6 +3,9 @@
   "title": "1st year of Carmela",
   "description": "Some random shots throughout Carmela's first year events.",
   "location": "Misc Amsterdam, Netherlands.",
+  "places": [
+    { "name": "Amsterdam", "lat": 52.37, "lon": 4.90 }
+  ],
   "equipment": {
     "camera": "Yashica T3",
     "film": ["Kodak Porta 400", "Kodak Gold 200"],

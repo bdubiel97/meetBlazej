@@ -3,6 +3,9 @@
   "title": "Bday 2025",
   "description": "Little bday party I did with Janusz, wholesome as always.",
   "location": "U Zeta na Koletek, kmwtw.",
+  "places": [
+    { "name": "Cracow", "lat": 50.06, "lon": 19.94 }
+  ],
   "equipment": {
     "camera": "Yashica T3",
     "film": "Kodak Porta 400",

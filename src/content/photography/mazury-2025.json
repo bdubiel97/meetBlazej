@@ -3,6 +3,9 @@
   "title": "Mazury 2025",
   "description": "Wywczas z ekipą na Mazurach.",
   "location": "Mazury, Poland.",
+  "places": [
+    { "name": "Mazury", "lat": 53.80, "lon": 21.57 }
+  ],
   "equipment": {
     "camera": "Yashica T3",
     "film": "Kodak Ultramax 400",

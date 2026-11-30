@@ -29,6 +29,6 @@ export const sitePages: {
   mobile: MobileLabel;
 }[] = [
   { id: "home", label: "Resume", href: "/", mobile: { text: "CV" } },
-  { id: "photography", label: "Analog Playground", href: "/photography", mobile: { icon: "camera" } },
+  { id: "photography", label: "Analog Playground", href: "/photography/globe", mobile: { icon: "camera" } },
   { id: "music", label: "Yoshee", href: "/music", mobile: { icon: "tune" } },
 ];

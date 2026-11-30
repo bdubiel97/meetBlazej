@@ -3,6 +3,9 @@
   "title": "Misc 2025 B&W [Minolta XD7]",
   "description": "Experimenting with my first B&W film.",
   "location": "Cracow, Poland.",
+  "places": [
+    { "name": "Cracow", "lat": 50.06, "lon": 19.94 }
+  ],
   "equipment": {
     "camera": "Minolta XD7",
     "film": [],

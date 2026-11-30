@@ -9,8 +9,8 @@ interface Props {
 
 const albums = sortAlbums(Astro.props.albums);
 
-// "Egypt 2025 [Minolta XD7]" -> main "Egypt 2025", bracket "[Minolta XD7]".
-// On phones the bracketed part sits on its own line.
+// "Egypt 2025 [Minolta XD7]" -> main "Egypt 2025", bracket "[Minolta XD7]",
+// which sits on its own line.
 function splitTitle(title: string) {
   const match = title.match(/^(.*?)\s*(\[[^\]]*\])\s*$/);
   return match && match[1] ? { main: match[1], bracket: match[2] } : { main: title, bracket: "" };
@@ -19,98 +19,308 @@ function splitTitle(title: string) {
 
 <div class="album-grid">
   {
-    albums.map((album) => (
-      <a class="album-tile retro-border retro-shadow" href={`/photography/${album.id}`}>
-        <img src={photoUrl(album.data.coverImage, "cover")} alt={album.data.title} loading="lazy" />
-        <span class="album-title">
-          {(() => {
-            const { main, bracket } = splitTitle(album.data.title);
-            return (
-              <>
-                <span class="title-main">{main}</span>
-                {bracket && <> <span class="title-bracket">{bracket}</span></>}
-              </>
-            );
-          })()}
-        </span>
-      </a>
-    ))
+    albums.map((album) => {
+      const { main, bracket } = splitTitle(album.data.title);
+      return (
+        <a
+          class="album-tile"
+          href={`/photography/${album.id}`}
+          data-full={photoUrl(album.data.coverImage, "full")}
+        >
+          <span class="folder-art">
+            <svg viewBox="0 0 80 62" shape-rendering="crispEdges" aria-hidden="true">
+              <path d="M7 14L10 9H27L31 14H73V57H7Z" fill="#e4ba46" stroke="#503a0a" />
+              <path d="M8 17H72" stroke="#ffe68c" stroke-width="3" />
+              <path d="M8 56H72V16" fill="none" stroke="#aa801e" />
+            </svg>
+            <span class="print" data-print>
+              <img src={photoUrl(album.data.coverImage, "cover")} alt={album.data.title} loading="lazy" />
+            </span>
+            <span class="tape" />
+          </span>
+          <span class="album-title">
+            <span class="title-main">{main}</span>
+            {bracket && <span class="title-bracket">{bracket}</span>}
+          </span>
+        </a>
+      );
+    })
   }
 </div>
+
+<script>
+  // Resting the mouse on a folder's photo (not just the folder) "restores" it
+  // into a large framed picture, like pulling a window out of the macOS Dock.
+  // The overlay ignores the pointer, so a click still opens the album.
+  const HOLD = 600; // ms the pointer must stay on the photo
+  const DURATION = 460;
+  const FRAME = 10;
+
+  type Rect = { x: number; y: number; w: number; h: number };
+
+  function initZoom() {
+    const prints = document.querySelectorAll<HTMLElement>(".album-grid [data-print]");
+    if (!prints.length) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    Object.assign(canvas.style, {
+      position: "fixed",
+      inset: "0",
+      width: "100vw",
+      height: "100vh",
+      pointerEvents: "none",
+      zIndex: "40",
+      display: "none",
+    });
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d")!;
+    const sheet = document.createElement("canvas"); // the framed print, full size
+
+    let source: Rect | null = null;
+    let target: Rect | null = null;
+    let current: HTMLElement | null = null;
+    let progress = 0;
+    let direction = 0;
+    let last = 0;
+    let raf = 0;
+    let session = 0;
+
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    const ease = (v: number) => v * v * (3 - 2 * v);
+    const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+    function compose(img: HTMLImageElement) {
+      if (!target) return;
+      const dpr = window.devicePixelRatio || 1;
+      sheet.width = Math.round(target.w * dpr);
+      sheet.height = Math.round(target.h * dpr);
+      const s = sheet.getContext("2d")!;
+      s.fillStyle = "#fff";
+      s.fillRect(0, 0, sheet.width, sheet.height);
+      const b = FRAME * dpr;
+      const w = sheet.width - 2 * b;
+      const h = sheet.height - 2 * b;
+      // same crop as object-fit: cover
+      const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const sw = w / scale;
+      const sh = h / scale;
+      s.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, b, b, w, h);
+    }
+
+    function draw() {
+      if (!source || !target || !sheet.width) return;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.55 * progress})`;
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+      const rows = 90;
+      const lift = ease(progress);
+      const top = mix(source.y, target.y, lift);
+      const bottom = mix(source.y + source.h, target.y + target.h, lift);
+      const sourceAbove = source.y + source.h / 2 < target.y + target.h / 2;
+
+      for (let i = 0; i < rows; i++) {
+        const r = i / (rows - 1);
+        // Rows nearest the folder stay pinched longest — that makes the funnel.
+        const near = sourceAbove ? 1 - r : r;
+        const p = ease(clamp(progress * 1.7 - near * 0.7));
+        const x = mix(source.x, target.x, p);
+        const w = mix(source.w, target.w, p);
+        const y = top + ((bottom - top) * i) / rows;
+        const h = (bottom - top) / rows + 0.8;
+        ctx.drawImage(sheet, 0, (sheet.height * i) / rows, sheet.width, sheet.height / rows, x, y, w, h);
+      }
+    }
+
+    function hideNow() {
+      cancelAnimationFrame(raf);
+      session++;
+      canvas.style.display = "none";
+      // opacity, not visibility: the print must keep receiving the pointer
+      if (current) current.style.opacity = "";
+      current = null;
+      progress = 0;
+    }
+
+    function tick(now: number) {
+      progress = clamp(progress + (direction * (now - last)) / DURATION);
+      last = now;
+      draw();
+      if ((direction > 0 && progress < 1) || (direction < 0 && progress > 0)) {
+        raf = requestAnimationFrame(tick);
+      } else if (direction < 0) {
+        hideNow();
+      }
+    }
+
+    function run(dir: number) {
+      direction = dir;
+      cancelAnimationFrame(raf);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        progress = dir > 0 ? 1 : 0;
+        if (dir > 0) draw();
+        else hideNow();
+        return;
+      }
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+
+    function open(print: HTMLElement) {
+      const thumb = print.querySelector("img");
+      if (!thumb || !thumb.complete || !thumb.naturalWidth) return;
+      hideNow();
+      const id = session;
+      current = print;
+
+      const box = print.getBoundingClientRect();
+      source = { x: box.left, y: box.top, w: box.width, h: box.height };
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(window.innerWidth * dpr);
+      canvas.height = Math.round(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = Math.min(window.innerWidth * 0.62, window.innerHeight * 0.66 * 1.5);
+      const h = (w - 2 * FRAME) / 1.5 + 2 * FRAME;
+      target = { x: (window.innerWidth - w) / 2, y: (window.innerHeight - h) / 2, w, h };
+
+      compose(thumb);
+      canvas.style.display = "block";
+      print.style.opacity = "0";
+      run(1);
+
+      // Swap in the sharp version once it has loaded.
+      const full = new Image();
+      full.onload = () => {
+        if (id !== session) return;
+        compose(full);
+        draw();
+      };
+      full.src = print.closest<HTMLElement>("[data-full]")?.dataset.full ?? thumb.src;
+    }
+
+    prints.forEach((print) => {
+      let timer = 0;
+      print.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
+        timer = window.setTimeout(() => open(print), HOLD);
+      });
+      print.addEventListener("pointerleave", () => {
+        clearTimeout(timer);
+        if (current === print) run(-1);
+      });
+      // A click means "open the album" — never start the zoom after it.
+      print.addEventListener("pointerdown", () => clearTimeout(timer));
+    });
+
+    window.addEventListener("scroll", () => current && hideNow(), { passive: true });
+    window.addEventListener("resize", () => current && hideNow());
+    window.addEventListener("keydown", (e) => e.key === "Escape" && current && run(-1));
+    window.addEventListener("pagehide", hideNow);
+  }
+
+  initZoom();
+</script>
 
 <style>
   .album-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.75rem 0.9rem;
   }
 
   .album-tile {
-    background: var(--color-input-bg);
-    text-decoration: none;
-    color: var(--color-ink);
     display: flex;
     flex-direction: column;
+    align-items: center;
+    text-align: center;
+    text-decoration: none;
+    color: var(--color-ink);
   }
 
-  .album-tile img {
-    aspect-ratio: 3 / 2;
+  .folder-art {
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 80 / 62;
+  }
+
+  .folder-art svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* Positions are on the folder's 80 x 62 art grid. */
+  .print {
+    position: absolute;
+    left: 21.25%;
+    top: 35.5%;
+    width: 57.5%;
+    height: 50%;
+    padding: 2%;
+    background: #faf8f0;
+    transform: rotate(4deg);
+  }
+
+  .print img {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    border-bottom: var(--border-width) solid var(--color-ink);
+  }
+
+  .tape {
+    position: absolute;
+    left: 16%;
+    top: 35%;
+    width: 20%;
+    height: 6.5%;
+    background: rgba(255, 250, 230, 0.75);
+    transform: rotate(-28deg);
+    pointer-events: none;
   }
 
   .album-title {
     font-family: var(--font-display);
-    font-size: 0.75rem;
+    font-size: 0.55rem;
+    line-height: 1.6;
     letter-spacing: -0.5px;
-    padding: 0.85rem;
+    margin-top: 0.5rem;
+    padding: 0.3rem 0.35rem;
+    border: 1px dotted transparent;
+    max-width: 100%;
+    overflow-wrap: break-word;
   }
 
-  /* Phones: a 4-row pattern that repeats every 9 albums — 3 across, 3 across,
-     1 full-width, 2 across. A 6-column grid lets every row divide evenly. */
+  .title-main,
+  .title-bracket {
+    display: block;
+  }
+
+  /* OS-style selection: navy box with a dotted outline */
+  .album-tile:hover .album-title,
+  .album-tile:focus-visible .album-title {
+    background: #000080;
+    color: #fff;
+    border-color: #e1e1e1;
+  }
+
+  /* Phones keep the same 5 columns, with tighter spacing and smaller names. */
   @media (max-width: 640px) {
     .album-grid {
-      grid-template-columns: repeat(6, 1fr);
-      gap: 0.9rem;
-    }
-
-    .album-tile {
-      grid-column: span 2;
-    }
-
-    .album-tile:nth-child(9n + 7) {
-      grid-column: span 6;
-    }
-
-    .album-tile:nth-child(9n + 8),
-    .album-tile:nth-child(9n + 9) {
-      grid-column: span 3;
+      gap: 0.9rem 0.35rem;
     }
 
     .album-title {
-      font-size: 0.45rem;
-      padding: 0.4rem 0.35rem;
+      font-size: 0.34rem;
+      line-height: 1.7;
+      letter-spacing: -0.5px;
+      margin-top: 0.3rem;
+      padding: 0.15rem 0;
       overflow-wrap: anywhere;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      overflow: hidden;
-    }
-
-    .album-tile:nth-child(9n + 8) .album-title,
-    .album-tile:nth-child(9n + 9) .album-title {
-      font-size: 0.6rem;
-      padding: 0.6rem;
-    }
-
-    .album-tile:nth-child(9n + 7) .album-title {
-      font-size: 0.75rem;
-      padding: 0.85rem;
-    }
-
-    .title-bracket {
-      display: block;
     }
   }
 </style>

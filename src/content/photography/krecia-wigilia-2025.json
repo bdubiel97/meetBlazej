@@ -3,6 +3,9 @@
   "title": "Krecia Wigilia 2025",
   "description": "Tradycyjna juz Wigilijka Kreciej rodzinki.",
   "location": "U Sebcia w firmie joł.",
+  "places": [
+    { "name": "Cracow", "lat": 50.06, "lon": 19.94 }
+  ],
   "equipment": {
     "camera": "Yashica T3",
     "film": "Kodak Porta 400",

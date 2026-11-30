@@ -1,14 +1,26 @@
 ---
 import { sitePages } from "../data/nav";
+import site from "../data/site.json";
 import cameraIcon from "../assets/icons/camera.svg?raw";
 import tuneIcon from "../assets/icons/tune.svg?raw";
 
 const icons = { camera: cameraIcon, tune: tuneIcon };
+// The photography pages show their Instagram link next to the visitor counter.
+const isPhotography = Astro.url.pathname.startsWith("/photography");
 ---
 
 <footer class="status-bar retro-border" data-status-bar>
   <div class="status-bar-row container">
-    <span data-visitor-no>VISITOR:----</span>
+    <div class="status-info">
+      <span data-visitor-no>VISITOR:----</span>
+      {
+        isPhotography && (
+          <a class="status-social" href={site.photographyInstagram} target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
+        )
+      }
+    </div>
     <nav class="status-nav" aria-label="Primary">
       {
         sitePages.map((page) => (
@@ -53,6 +65,39 @@ const icons = { camera: cameraIcon, tune: tuneIcon };
     gap: 0.75rem;
     padding-block: 0.85rem 1.5rem;
     flex-wrap: wrap;
+  }
+
+  .status-info {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .status-social {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Phones: no room beside the counter, so the link sits under it and the bar
+     keeps its single row of buttons. */
+  @media (max-width: 640px) {
+    .status-info {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+  }
+
+  /* Very narrow phones (320px): tighten so the buttons stay on the same row. */
+  @media (max-width: 340px) {
+    .status-info {
+      font-size: 0.55rem;
+    }
+
+    .status-bar-row {
+      gap: 0.4rem;
+    }
   }
 
   .status-nav {
@@ -105,6 +150,17 @@ const icons = { camera: cameraIcon, tune: tuneIcon };
 
     .label-short.icon-tune :global(svg) {
       aspect-ratio: 1 / 1;
+    }
+  }
+
+  /* After the base phone rules so it wins. */
+  @media (max-width: 340px) {
+    .status-nav {
+      gap: 0.5rem;
+    }
+
+    .status-nav .retro-btn {
+      padding: 0 0.7em;
     }
   }
 </style>

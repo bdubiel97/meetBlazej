@@ -4,6 +4,8 @@ import Lightbox from "./Lightbox.astro";
 import { photoUrl } from "../utils/photoUrl";
 
 const REEL_FRAME_COUNT = 36;
+// Frames visible during the roll-out: loaded up front so it never shows blanks.
+const FIRST_FRAMES = 8;
 
 // Draws from every photo in every album currently in the content
 // collection — as new albums are added, the reel's pool grows with them
@@ -43,7 +45,7 @@ const frames = shuffle(pool).slice(0, REEL_FRAME_COUNT);
             {
               frames.map((frame, i) => (
                 <button type="button" class="film-frame" data-open-lightbox={i}>
-                  <img src={photoUrl(frame.src, "reel")} alt={frame.alt} loading="lazy" />
+                  <img src={photoUrl(frame.src, "reel")} alt={frame.alt} loading={i < FIRST_FRAMES ? "eager" : "lazy"} />
                 </button>
               ))
             }
@@ -69,6 +71,9 @@ const frames = shuffle(pool).slice(0, REEL_FRAME_COUNT);
   </div>
 </div>
 
+<!-- without JavaScript there is no roll-out: just show the strip -->
+<noscript><style is:inline>.film-track { width: auto !important; }</style></noscript>
+
 <Lightbox photos={frames} showGrid={false} />
 
 <script>
@@ -80,32 +85,54 @@ const frames = shuffle(pool).slice(0, REEL_FRAME_COUNT);
     if (scroller) scroller.scrollLeft = 0;
   }
 
-  function playRollOut() {
+  // The roll-out takes the same time on every visit. Only the part on screen is
+  // animated; the rest of the strip (far off to the right) is added afterwards.
+  const ROLL_MS = 4000;
+  const LOAD_WAIT_MS = 500; // never hold the start back longer than this
+  let rollOut: Animation | undefined;
+  let run = 0;
+
+  // Give the first few photos a brief head start so the reel doesn't begin
+  // blank; anything still loading appears while it rolls.
+  function firstFramesReady() {
+    const images = [...(strip?.querySelectorAll<HTMLImageElement>('img[loading="eager"]') ?? [])].slice(0, 3);
+    return Promise.race([
+      Promise.all(images.map((img) => img.decode().catch(() => {}))),
+      new Promise((resolve) => setTimeout(resolve, LOAD_WAIT_MS)),
+    ]);
+  }
+
+  async function playRollOut() {
     if (!track || !strip) return;
-    // Measure the natural width BEFORE collapsing anything — once track is
-    // constrained to 0, strip (a flex child) can get squeezed too, which
-    // would make this measurement read back near-zero.
     const targetWidth = strip.scrollWidth;
 
-    track.style.transition = "none";
+    const id = ++run;
+    rollOut?.cancel();
     track.style.width = "0px";
     resetScroll();
-    // Force reflow so the width:0 reset is applied before re-enabling the transition.
-    void track.offsetWidth;
-    track.style.transition = "";
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        track.style.width = `${targetWidth}px`;
-        resetScroll();
-      });
+    await firstFramesReady();
+    if (id !== run) return;
+
+    const done = () => {
+      track.style.width = `${targetWidth}px`;
+      rollOut?.cancel();
+      resetScroll();
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+
+    const visible = Math.min(targetWidth, scroller?.clientWidth || targetWidth);
+    rollOut = track.animate([{ width: "0px" }, { width: `${visible}px` }], {
+      duration: ROLL_MS,
+      easing: "cubic-bezier(0.3, 0.5, 0.45, 1)",
+      fill: "forwards",
     });
+    rollOut.onfinish = done;
   }
 
   if (track && strip) {
     playRollOut();
 
-    track.addEventListener("transitionend", resetScroll);
     document.fonts?.ready?.then(resetScroll);
     window.addEventListener("load", resetScroll);
     setTimeout(resetScroll, 300);
@@ -114,6 +141,12 @@ const frames = shuffle(pool).slice(0, REEL_FRAME_COUNT);
 
     // Bfcache restores (browser back/forward) skip script re-execution,
     // so replay the roll-out explicitly whenever that happens.
+    // Leave collapsed, so a page restored by Back doesn't show the old strip first.
+    window.addEventListener("pagehide", () => {
+      run++;
+      rollOut?.cancel();
+      track.style.width = "0px";
+    });
     window.addEventListener("pageshow", (e) => {
       if (e.persisted) playRollOut();
     });
@@ -203,11 +236,15 @@ const frames = shuffle(pool).slice(0, REEL_FRAME_COUNT);
   }
 
   .film-track {
+    /* Collapsed from the very first paint, so the full strip never flashes up
+       before the roll-out starts. */
+    width: 0;
     overflow: hidden;
-    transition: width 10.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .film-strip {
+    /* keeps its natural width (and measurable) while the track is collapsed */
+    width: max-content;
     display: flex;
     align-items: center;
   }

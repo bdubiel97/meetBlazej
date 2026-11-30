@@ -3,6 +3,11 @@
   "title": "Peru 2024",
   "description": "My first-ever trip to South America and first-ever with an analog camera. I fell in love with both. Together with Jacoby we did some cool stuff along the way but jungle will always have a special place in my heart.",
   "location": "Peru, from Amazon jungle to the Andes mountains and Kanyon Colca.",
+  "places": [
+    { "name": "Iquitos", "lat": -3.75, "lon": -73.25 },
+    { "name": "Cusco", "lat": -13.53, "lon": -71.97 },
+    { "name": "Colca Canyon", "lat": -15.61, "lon": -71.89 }
+  ],
   "equipment": {
     "camera": "Minolta XD7",
     "film": "Kodak Porta 400",

@@ -3,6 +3,10 @@
   "title": "Egypt 2025 [YashicaT3]",
   "description": "Holidays trip to Egypt. Cairo felt like a different reality and visit to the 'garabage district' has been of the most emotional and humbling moments I ever experienced while travling. On one side, you can see people living on the trash (literally); On the other side, you see people smiling and socializing together... ",
   "location": "Egypt. Cairo and Dahab.",
+  "places": [
+    { "name": "Cairo", "lat": 30.04, "lon": 31.24 },
+    { "name": "Dahab", "lat": 28.50, "lon": 34.51 }
+  ],
   "equipment": {
     "camera": "Yashica T3",
     "film": ["Kodak Porta 400", "Kodak Gold 200"],

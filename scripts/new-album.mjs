@@ -197,6 +197,8 @@ async function main() {
     title,
     description,
     location: "PLACEHOLDER — where this was shot",
+    // Globe pins, e.g. { "name": "Barcelona", "lat": 41.39, "lon": 2.17 }
+    places: [],
     equipment: {
       // A single string is fine for one item; use an array (e.g.
       // ["Minolta XD7", "Canon AE-1"]) to list more than one.

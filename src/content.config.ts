@@ -18,6 +18,16 @@ const photography = defineCollection({
     title: z.string(),
     description: z.string(),
     location: z.string(),
+    // Pins on the globe page. Same name in several albums = one shared pin.
+    places: z
+      .array(
+        z.object({
+          name: z.string(),
+          lat: z.number().min(-90).max(90),
+          lon: z.number().min(-180).max(180),
+        })
+      )
+      .default([]),
     equipment: z.object({
       camera: equipmentCategory,
       film: equipmentCategory,

@@ -3,6 +3,9 @@
   "title": "Slimfest 2025",
   "description": "During Bodek's visit in Groningen, we went to Slimfest to make some content for Adrian. Cool festival, cool people and broskie killing it on the decks.",
   "location": "Amsterdam, under the bridge.",
+  "places": [
+    { "name": "Amsterdam", "lat": 52.37, "lon": 4.90 }
+  ],
   "equipment": {
     "camera": ["Yashica T3", "Minolta XD7"],
     "film": ["Kodak Porta 400", "Kodak Gold 200"],

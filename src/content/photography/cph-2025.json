@@ -3,6 +3,9 @@
   "title": "Copenhagen 2025",
   "description": "Visiting my broskie in Copenhagen for a Distortion festiwal. We did even see a wrestling match in the middle of the street.",
   "location": "Copenhagen, Denmark.",
+  "places": [
+    { "name": "Copenhagen", "lat": 55.68, "lon": 12.57 }
+  ],
   "equipment": {
     "camera": "Yashica T3",
     "film": ["Kodak Porta 400", "Kodak Ultramax 400"],

@@ -3,6 +3,9 @@
   "title": "Barcelona 2025",
   "description": "Quick city break to visit my broskie in Barcelona. Probably the most photographable city in Europe I have been to so far. To this day, 'Ninja shots' taken in the skate spot are my all time favourites.",
   "location": "Barcelona, Spain.",
+  "places": [
+    { "name": "Barcelona", "lat": 41.39, "lon": 2.17 }
+  ],
   "equipment": {
     "camera": "Yashica T3",
     "film": "Kodak Porta 400",
