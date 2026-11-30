@@ -4,6 +4,7 @@ import { sortAlbums } from "../utils/albums";
 
 interface Props {
   albums: CollectionEntry<"photography">[];
+  heading: string;
 }
 
 // One pin per place name; albums shot in the same place share it.
@@ -23,6 +24,7 @@ const pins = [...places.values()];
 ---
 
 <div class="globe-stage" data-globe-stage>
+  <h1 class="page-title globe-title" data-globe-title>{Astro.props.heading}</h1>
   <nav class="header-links home-link" aria-label="Photography links">
     <a href="/photography">Home</a>
   </nav>
@@ -48,8 +50,8 @@ const pins = [...places.values()];
   </div>
   <div class="place-card retro-border" data-card hidden></div>
   <div class="zoom-controls">
-    <button type="button" class="zoom-link" data-zoom-in aria-label="Zoom in">+</button>
-    <button type="button" class="zoom-link" data-zoom-out aria-label="Zoom out">−</button>
+    <button type="button" class="zoom-link" data-zoom-in>Zoom in</button>
+    <button type="button" class="zoom-link" data-zoom-out>Zoom out</button>
     <button type="button" class="zoom-link reset" data-reset aria-label="Reset view">Reset</button>
   </div>
 </div>
@@ -209,7 +211,11 @@ const pins = [...places.values()];
       );
       stage!.style.top = `${top}px`;
       stage!.style.bottom = `${bottom}px`;
-      const free = Math.min(window.innerWidth, window.innerHeight - top - bottom) - 2 * MARGIN;
+      // the globe is centred in what is left under the heading
+      const title = stage!.querySelector<HTMLElement>("[data-globe-title]")!;
+      const reserved = title.offsetTop + title.offsetHeight;
+      stage!.style.paddingTop = `${reserved}px`;
+      const free = Math.min(window.innerWidth, window.innerHeight - top - bottom - reserved) - 2 * MARGIN;
       const next = Math.round(Math.max(60, Math.min(free, 640)));
       if (next !== size) {
         close();
@@ -757,7 +763,7 @@ const pins = [...places.values()];
 
   @media (max-width: 640px) {
     .home-link {
-      top: 1rem;
+      top: 3.5rem; /* below the heading */
     }
   }
 
@@ -908,6 +914,15 @@ const pins = [...places.values()];
     z-index: 20;
   }
 
+  .globe-title {
+    position: absolute;
+    top: 1rem;
+    left: 0;
+    right: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
   /* Underlined text, like the "Home" link, with a finger-sized hit area. */
   .zoom-link {
     min-width: 34px;
@@ -920,12 +935,6 @@ const pins = [...places.values()];
     font-size: 1rem;
     text-decoration: underline;
     cursor: url("/cursors/pointer.svg") 4 1, pointer;
-  }
-
-  /* The single characters are drawn larger so they are easy to see. */
-  [data-zoom-in],
-  [data-zoom-out] {
-    font-size: 1.5rem;
   }
 
   .place-card {
@@ -972,6 +981,7 @@ const pins = [...places.values()];
       left: 1.25rem;
       display: grid;
       grid-template-columns: auto auto 1fr;
+      column-gap: 1rem;
       grid-template-areas: "in out reset";
       align-items: center;
       justify-items: start;

@@ -9,7 +9,7 @@ const albums = await getCollection("photography");
 const pageLabel = sitePages.find((p) => p.id === "photography")!.label;
 ---
 
-<BaseLayout title={pageLabel} theme="photography" barTitle={pageLabel}>
+<BaseLayout title={pageLabel} theme="photography" heading={pageLabel}>
   <nav class="header-links" aria-label="Photography links">
     <a href="/photography/globe">Playground</a>
   </nav>

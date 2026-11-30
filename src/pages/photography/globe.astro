@@ -8,6 +8,6 @@ const albums = await getCollection("photography");
 const pageLabel = sitePages.find((p) => p.id === "photography")!.label;
 ---
 
-<BaseLayout title="Globe" description="Where the photo albums were shot." theme="photography" barTitle={pageLabel}>
-  <Globe albums={albums} />
+<BaseLayout title="Globe" description="Where the photo albums were shot." theme="photography">
+  <Globe albums={albums} heading={pageLabel} />
 </BaseLayout>

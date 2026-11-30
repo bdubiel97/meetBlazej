@@ -188,6 +188,18 @@ img {
   }
 }
 
+/* Section title under the top bar; on phones it shrinks to stay on one line. */
+.page-title {
+  text-align: center;
+  font-size: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .page-title {
+    font-size: min(1.5rem, calc((100vw - 2.5rem) / 17.6));
+  }
+}
+
 .header-links {
   display: flex;
   flex-wrap: wrap;

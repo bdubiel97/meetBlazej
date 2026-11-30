@@ -1,9 +1,4 @@
 ---
-interface Props {
-  title?: string;
-}
-
-const { title } = Astro.props;
 import { getCollection } from "astro:content";
 import { homeSections, gigPhotosSectionId, sitePages } from "../data/nav";
 import { groupAlbumsByEquipment } from "../utils/equipment";
@@ -111,7 +106,6 @@ if (section === "home") {
     >
       MENU
     </button>
-    {title && <h1 class="bar-title" style={`--len: ${title.length}`}>{title}</h1>}
     <button type="button" class="retro-btn" data-open-contact>CONNECT</button>
 
     <div id="menu-dropdown" class="menu-dropdown retro-border retro-shadow" data-menu-dropdown hidden>
@@ -164,41 +158,11 @@ if (section === "home") {
     position: relative;
   }
 
-  /* Centred on the bar: equal space above and below. */
-  .bar-title {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    margin: 0;
-    font-size: 1.5rem;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  /* Phones: sit in the space between the two buttons and shrink to stay on one
-     line (--len is the number of characters). */
-  @media (max-width: 640px) {
-    .bar-title {
-      position: static;
-      transform: none;
-      flex: 1;
-      /* fill the row's top and bottom padding so it centres on the whole bar */
-      align-self: stretch;
-      margin-block: -0.75rem -1.5rem;
-      justify-content: center;
-      min-width: 0;
-      font-size: min(1.35rem, max(0.45rem, calc((100vw - 218px) / var(--len))));
-    }
-  }
-
   .menu-dropdown {
     position: absolute;
     top: calc(100% + 6px);
-    left: 0;
+    /* same inset as the MENU button (the row's own side padding) */
+    left: 1.25rem;
     background: var(--color-bg);
     width: min(320px, calc(100vw - 2.5rem));
     max-height: calc(100vh - 6rem);
@@ -255,16 +219,6 @@ if (section === "home") {
 
   .menu-group ul {
     padding: 0.6rem 0 0 1.5rem;
-  }
-
-  /* Very narrow phones: no room for one line, so the title takes two. */
-  @media (max-width: 340px) {
-    .bar-title {
-      font-size: 0.5rem;
-      line-height: 1.6;
-      white-space: normal;
-      text-align: center;
-    }
   }
 </style>
 
