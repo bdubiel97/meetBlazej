@@ -200,6 +200,11 @@ img {
   }
 }
 
+body.theme-music .page-title {
+  color: var(--color-shadow); /* the theme's pink */
+  text-transform: uppercase;
+}
+
 .header-links {
   display: flex;
   flex-wrap: wrap;

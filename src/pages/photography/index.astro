@@ -10,10 +10,33 @@ const pageLabel = sitePages.find((p) => p.id === "photography")!.label;
 ---
 
 <BaseLayout title={pageLabel} theme="photography" heading={pageLabel}>
-  <nav class="header-links" aria-label="Photography links">
-    <a href="/photography/globe">Playground</a>
+  <nav class="header-links photo-nav" aria-label="Photography links">
+    <a class="playground" href="/photography/globe">Playground &gt;</a>
   </nav>
   <FilmReel />
 
   <AlbumGrid albums={albums} />
 </BaseLayout>
+
+<style>
+  .playground {
+    color: #f2c200;
+    text-decoration: none;
+  }
+
+  /* Wide screens: the link shares the title's line. 3.25rem is the title's
+     height plus its margin, so this row sits exactly over it. */
+  @media (min-width: 720px) {
+    .photo-nav {
+      align-items: center;
+      height: 2.25rem;
+      margin-top: -3.25rem;
+    }
+
+    .playground {
+      position: relative; /* the title above must not cover it */
+      top: 4px; /* letter bottoms level with the title's */
+      z-index: 1;
+    }
+  }
+</style>
