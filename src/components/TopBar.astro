@@ -39,7 +39,7 @@ if (section === "home") {
 } else if (section === "photography") {
   const albums = sortAlbums(await getCollection("photography"));
   sectionItems = [
-    { label: "Home", href: "/photography" },
+    { label: "Home", href: "/photography/home" },
     {
       label: "Albums",
       children: albums.map((album) => ({
