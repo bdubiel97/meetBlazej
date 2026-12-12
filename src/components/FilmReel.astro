@@ -74,7 +74,7 @@ const frames = shuffle(pool).slice(0, REEL_FRAME_COUNT);
 <!-- without JavaScript there is no roll-out: just show the strip -->
 <noscript><style is:inline>.film-track { width: auto !important; }</style></noscript>
 
-<Lightbox photos={frames} showGrid={false} />
+<Lightbox photos={frames} showGrid={false} watermark />
 
 <script>
   const track = document.querySelector<HTMLElement>("[data-film-track]");
