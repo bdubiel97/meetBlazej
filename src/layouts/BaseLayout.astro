@@ -4,6 +4,7 @@ import TopBar from "../components/TopBar.astro";
 import StatusBar from "../components/StatusBar.astro";
 import CursorTrail from "../components/CursorTrail.astro";
 import ContactModal from "../components/ContactModal.astro";
+import PhotoProtection from "../components/PhotoProtection.astro";
 import siteData from "../data/site.json";
 
 interface Props {
@@ -40,6 +41,7 @@ const iconTheme = theme ?? "resume";
     <StatusBar />
     <CursorTrail />
     <ContactModal />
+    {theme === "photography" && <PhotoProtection />}
   </body>
 </html>
 

@@ -1,0 +1,28 @@
+---
+// Discourages casual saving of photos on the Analog Playground pages: no
+// right-click / long-press "Save image", no dragging a photo out of the page.
+// It can't stop screenshots or someone reading the image URL from dev tools.
+---
+
+<script>
+  // Only photography pages render this, but stay safe if it's ever bundled elsewhere.
+  const isPhoto = (target: EventTarget | null) =>
+    target instanceof HTMLImageElement && document.body.classList.contains("theme-photography");
+
+  // Right-click on desktop, long-press on Android.
+  document.addEventListener("contextmenu", (e) => {
+    if (isPhoto(e.target)) e.preventDefault();
+  });
+
+  document.addEventListener("dragstart", (e) => {
+    if (isPhoto(e.target)) e.preventDefault();
+  });
+</script>
+
+<style is:global>
+  body.theme-photography img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none; /* iOS long-press "Save to Photos" */
+    user-select: none;
+  }
+</style>

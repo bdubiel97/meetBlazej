@@ -1,5 +1,6 @@
 ---
 import { photoUrl } from "../utils/photoUrl";
+import Watermark from "./Watermark.astro";
 
 interface Photo {
   src: string;
@@ -10,9 +11,11 @@ interface Photo {
 interface Props {
   photos: Photo[];
   showGrid?: boolean;
+  // Lay the "ANALOG PLAYGROUND" mark over the enlarged photo.
+  watermark?: boolean;
 }
 
-const { photos, showGrid = true } = Astro.props;
+const { photos, showGrid = true, watermark = false } = Astro.props;
 
 // Resolved once here (not client-side) so the Cloudflare account hash/preset
 // table never needs to ship to the browser — just plain URLs.
@@ -44,6 +47,13 @@ const resolved = photos.map((photo) => ({
     <button type="button" class="retro-btn lightbox-close" data-lightbox-close>CLOSE [X]</button>
     <div class="lightbox-figure">
       <img data-lightbox-image src="" alt="" decoding="async" fetchpriority="high" />
+      {
+        watermark && (
+          <div class="lightbox-mark" data-lightbox-mark hidden>
+            <Watermark />
+          </div>
+        )
+      }
       <div class="lightbox-loading" data-lightbox-loading role="status" aria-label="Loading photo" hidden>
         <svg viewBox="0 0 16 18" class="lightbox-hourglass" shape-rendering="crispEdges">
           <!-- Drawn as a light outline against the lightbox's own dark
@@ -99,6 +109,16 @@ const resolved = photos.map((photo) => ({
         </svg>
       </div>
     </div>
+    {
+      watermark && (
+        <p class="lightbox-note">
+          For full resolution pictures without the watermark -{" "}
+          <button type="button" class="lightbox-note-link" data-open-contact>
+            connect
+          </button>
+        </p>
+      )
+    }
     <p data-lightbox-caption class="lightbox-caption"></p>
     <div class="lightbox-nav">
       <button type="button" class="retro-btn" data-lightbox-prev>&larr; PREV</button>
@@ -119,6 +139,8 @@ const resolved = photos.map((photo) => ({
   const topBar = document.querySelector("[data-top-bar]");
   const statusBar = document.querySelector("[data-status-bar]");
   const loadingEl = document.querySelector("[data-lightbox-loading]");
+  const markEl = document.querySelector("[data-lightbox-mark]");
+  const contactOverlay = document.querySelector("[data-contact-overlay]");
 
   let currentIndex = 0;
   let lastFocused = null;
@@ -130,6 +152,21 @@ const resolved = photos.map((photo) => ({
     const bottom = statusBar ? Math.round(statusBar.getBoundingClientRect().height) : 0;
     overlay.style.setProperty("--lb-top", `${top}px`);
     overlay.style.setProperty("--lb-bottom", `${bottom}px`);
+  }
+
+  // The photo is letterboxed (object-fit: contain), so pin the mark to the
+  // picture itself: bottom-left corner, 63.75% of its width.
+  function placeMark() {
+    if (!markEl || !imageEl || imageEl.hidden || !imageEl.naturalWidth) return;
+    const box = imageEl.getBoundingClientRect();
+    const scale = Math.min(box.width / imageEl.naturalWidth, box.height / imageEl.naturalHeight);
+    const w = imageEl.naturalWidth * scale;
+    const h = imageEl.naturalHeight * scale;
+    const inset = w * 0.02;
+    markEl.style.left = `${(box.width - w) / 2 + inset}px`;
+    markEl.style.bottom = `${(box.height - h) / 2 + inset}px`;
+    markEl.style.width = `${w * 0.6375}px`;
+    markEl.hidden = false;
   }
 
   const LOADING_SHOW_DELAY = 200; // don't show the loader for a brief wait...
@@ -147,6 +184,7 @@ const resolved = photos.map((photo) => ({
     // it IS shown: if the image then arrives moments later (e.g. at 210ms),
     // hold the loader for its minimum visible time rather than flash it away.
     imageEl.hidden = true;
+    if (markEl) markEl.hidden = true;
     imageEl.removeAttribute("src");
     imageEl.alt = photo.alt ?? "";
     captionEl.textContent = photo.caption ?? "";
@@ -165,6 +203,8 @@ const resolved = photos.map((photo) => ({
       imageEl.src = photo.full;
       imageEl.hidden = false;
       if (loadingEl) loadingEl.hidden = true;
+      if (imageEl.complete) placeMark();
+      else imageEl.addEventListener("load", placeMark, { once: true });
     }
 
     const hi = new Image();
@@ -181,6 +221,11 @@ const resolved = photos.map((photo) => ({
     hi.src = photo.full;
   }
 
+  function onResize() {
+    measureBars();
+    placeMark();
+  }
+
   function open(index) {
     currentIndex = index;
     lastFocused = document.activeElement;
@@ -190,16 +235,16 @@ const resolved = photos.map((photo) => ({
     document.documentElement.classList.add("lightbox-open");
     closeBtn?.focus();
     document.addEventListener("keydown", onKeydown);
-    window.addEventListener("resize", measureBars);
-    window.addEventListener("orientationchange", measureBars);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
   }
 
   function close() {
     if (overlay) overlay.hidden = true;
     document.documentElement.classList.remove("lightbox-open");
     document.removeEventListener("keydown", onKeydown);
-    window.removeEventListener("resize", measureBars);
-    window.removeEventListener("orientationchange", measureBars);
+    window.removeEventListener("resize", onResize);
+    window.removeEventListener("orientationchange", onResize);
     if (lastFocused instanceof HTMLElement) lastFocused.focus();
   }
 
@@ -214,6 +259,9 @@ const resolved = photos.map((photo) => ({
   }
 
   function onKeydown(e) {
+    // The note's "connect" opens the contact form on top of the lightbox:
+    // leave its keys (typing, Escape) to the form.
+    if (contactOverlay && !contactOverlay.hidden) return;
     if (e.key === "Escape") close();
     if (e.key === "ArrowRight") next();
     if (e.key === "ArrowLeft") prev();
@@ -282,7 +330,8 @@ const resolved = photos.map((photo) => ({
     min-height: 0;
     padding: 0.75rem;
     display: grid;
-    grid-template-rows: auto 1fr auto auto;
+    /* close, photo, then auto rows for the note, caption and nav */
+    grid-template-rows: auto 1fr;
     gap: 0.5rem;
     overflow: hidden;
   }
@@ -305,6 +354,15 @@ const resolved = photos.map((photo) => ({
      browser's default [hidden] handling — without this, a "hidden" image
      still renders. */
   .lightbox-inner img[hidden] {
+    display: none;
+  }
+
+  .lightbox-mark {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .lightbox-mark[hidden] {
     display: none;
   }
 
@@ -341,6 +399,23 @@ const resolved = photos.map((photo) => ({
     }
   }
 
+  .lightbox-note {
+    margin: 0;
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--color-muted);
+  }
+
+  .lightbox-note-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--color-ink);
+    text-decoration: underline;
+    cursor: url("/cursors/pointer.svg") 4 1, pointer;
+  }
+
   .lightbox-caption {
     margin: 0;
     text-align: center;
@@ -359,7 +434,7 @@ const resolved = photos.map((photo) => ({
   /* Very short viewports: don't squeeze the image down to nothing. */
   @media (max-height: 520px) {
     .lightbox-inner {
-      grid-template-rows: auto minmax(140px, 1fr) auto auto;
+      grid-template-rows: auto minmax(140px, 1fr);
       overflow-y: auto;
     }
   }
