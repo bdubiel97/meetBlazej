@@ -1,0 +1,51 @@
+{
+  "order": 17,
+  "title": "Misc Minolta X700",
+  "description": "Misc Minolta X700 pics.",
+  "location": "Groningen and Amsterdam, Netherlands. Żywiec, Poland.",
+  "places": [],
+  "equipment": {
+    "camera": "Minolta X-700",
+    "film": ["Kodak Ultramax 400", "Kodak Gold 200"],
+    "lens": ["Minolta MD 50mm f/1.7", "Minolta MD 35mm f/2.8"]
+  },
+  "coverImage": "photography/misc-minolta-x700/r1-03802-0002",
+  "photos": [
+    {
+      "src": "photography/misc-minolta-x700/r1-03802-0002",
+      "alt": "misc-minolta-x700 — photo 1"
+    },
+    {
+      "src": "photography/misc-minolta-x700/r1-03802-0003",
+      "alt": "misc-minolta-x700 — photo 2"
+    },
+    {
+      "src": "photography/misc-minolta-x700/r1-03802-0004",
+      "alt": "misc-minolta-x700 — photo 3"
+    },
+    {
+      "src": "photography/misc-minolta-x700/r1-03802-0005",
+      "alt": "misc-minolta-x700 — photo 4"
+    },
+    {
+      "src": "photography/misc-minolta-x700/r1-03802-0007",
+      "alt": "misc-minolta-x700 — photo 5"
+    },
+    {
+      "src": "photography/misc-minolta-x700/r1-03802-0008",
+      "alt": "misc-minolta-x700 — photo 6"
+    },
+    {
+      "src": "photography/misc-minolta-x700/r1-03802-0009",
+      "alt": "misc-minolta-x700 — photo 7"
+    },
+    {
+      "src": "photography/misc-minolta-x700/r1-03802-0010",
+      "alt": "misc-minolta-x700 — photo 8"
+    },
+    {
+      "src": "photography/misc-minolta-x700/r1-03802-0011",
+      "alt": "misc-minolta-x700 — photo 9"
+    }
+  ]
+}

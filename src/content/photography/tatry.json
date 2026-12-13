@@ -1,0 +1,169 @@
+{
+  "order": 18,
+  "title": "Tatry",
+  "description": "Zbiór wszystkich zdjęć zrobionych w polskich Tatrach.",
+  "location": "Tatra Mountains, Poland",
+  "places": [
+    { "name": "Tatra Mountains", "lat": 49.23, "lon": 19.98 }
+  ],
+  "equipment": {
+    "camera": "Minolta X-700",
+    "film":  "Kodak Gold 200",
+    "lens": ["Minolta MD 50mm f/1.7", "Minolta MD 35mm f/2.8"]
+  },
+  "coverImage": "photography/tatry/r1-03805-012a",
+  "photos": [
+    {
+      "src": "photography/tatry/r1-03802-0012",
+      "alt": "tatry — photo 1"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0013",
+      "alt": "tatry — photo 2"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0014",
+      "alt": "tatry — photo 3"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0015",
+      "alt": "tatry — photo 4"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0016",
+      "alt": "tatry — photo 5"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0017",
+      "alt": "tatry — photo 6"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0018",
+      "alt": "tatry — photo 7"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0019",
+      "alt": "tatry — photo 8"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0020",
+      "alt": "tatry — photo 9"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0021",
+      "alt": "tatry — photo 10"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0022",
+      "alt": "tatry — photo 11"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0023",
+      "alt": "tatry — photo 12"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0024",
+      "alt": "tatry — photo 13"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0025-0001",
+      "alt": "tatry — photo 14"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0026",
+      "alt": "tatry — photo 15"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0027",
+      "alt": "tatry — photo 16"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0028",
+      "alt": "tatry — photo 17"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0029",
+      "alt": "tatry — photo 18"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0030",
+      "alt": "tatry — photo 19"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0031",
+      "alt": "tatry — photo 20"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0032",
+      "alt": "tatry — photo 21"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0033",
+      "alt": "tatry — photo 22"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0034",
+      "alt": "tatry — photo 23"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0035",
+      "alt": "tatry — photo 24"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0036",
+      "alt": "tatry — photo 25"
+    },
+    {
+      "src": "photography/tatry/r1-03802-0037",
+      "alt": "tatry — photo 26"
+    },
+    {
+      "src": "photography/tatry/r1-03805-001a",
+      "alt": "tatry — photo 27"
+    },
+    {
+      "src": "photography/tatry/r1-03805-004a",
+      "alt": "tatry — photo 28"
+    },
+    {
+      "src": "photography/tatry/r1-03805-005a",
+      "alt": "tatry — photo 29"
+    },
+    {
+      "src": "photography/tatry/r1-03805-006a",
+      "alt": "tatry — photo 30"
+    },
+    {
+      "src": "photography/tatry/r1-03805-007a",
+      "alt": "tatry — photo 31"
+    },
+    {
+      "src": "photography/tatry/r1-03805-008a",
+      "alt": "tatry — photo 32"
+    },
+    {
+      "src": "photography/tatry/r1-03805-009a",
+      "alt": "tatry — photo 33"
+    },
+    {
+      "src": "photography/tatry/r1-03805-010a",
+      "alt": "tatry — photo 34"
+    },
+    {
+      "src": "photography/tatry/r1-03805-011a",
+      "alt": "tatry — photo 35"
+    },
+    {
+      "src": "photography/tatry/r1-03805-012a",
+      "alt": "tatry — photo 36"
+    },
+    {
+      "src": "photography/tatry/r1-03805-013a",
+      "alt": "tatry — photo 37"
+    },
+    {
+      "src": "photography/tatry/r1-03805-0018",
+      "alt": "tatry — photo 38"
+    }
+  ]
+}
